@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ui-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -4908,6 +4908,17 @@
     { id: uid(), col: 12, row: 6, colSpan: 4, rowSpan: 3, color: null, radius: null, shadow: null, media: null, text: null }
   ];
 
+  function defaultBlocksWithPalette(paletteId) {
+    const blocks = DEFAULT_BLOCKS();
+    const pal = PALETTES.find(p => p.id === paletteId);
+    if (pal && Array.isArray(pal.tones) && pal.tones.length) {
+      blocks.forEach((b, i) => {
+        b.color = pal.tones[i % pal.tones.length];
+      });
+    }
+    return blocks;
+  }
+
   function uid() {
     return 'b_' + Math.random().toString(36).slice(2, 9);
   }
@@ -5952,7 +5963,7 @@
         gap: 16, padding: 24, radius: 24,
         canvasBg: themeDefs.canvasBg, canvasBgTransparent: false, defaultBlockBg: themeDefs.defaultBlockBg,
         activePalette: themeDefs.activePalette,
-        blocks: DEFAULT_BLOCKS()
+        blocks: defaultBlocksWithPalette(themeDefs.activePalette)
       }],
       activeBoardIndex: 0,
       historyPast: [],
@@ -6029,7 +6040,7 @@
             snapshot: showcaseSnap
           }
         ];
-        activeFileIndex = 1;
+        activeFileIndex = 0;
       } else {
         openFiles = [{
           id: makeFileTabId(),
@@ -6077,7 +6088,7 @@
           gap: 16, padding: 24, radius: 24,
           canvasBg: themeDefs.canvasBg, canvasBgTransparent: false, defaultBlockBg: themeDefs.defaultBlockBg,
           activePalette: themeDefs.activePalette,
-          blocks: DEFAULT_BLOCKS()
+          blocks: defaultBlocksWithPalette(themeDefs.activePalette)
         }],
         activeBoardIndex: 0,
         historyPast: [],
@@ -9392,7 +9403,7 @@
   function getThemeDefaultsForUi() {
     const isLight = document.documentElement.getAttribute('data-ui-theme') === 'light';
     if (isLight) {
-      return { canvasBg: '#F2F2F2', defaultBlockBg: '#FFFFFF', activePalette: 'mono-light' };
+      return { canvasBg: '#F3EFE6', defaultBlockBg: '#E5DDD0', activePalette: 'editorial' };
     }
     return { canvasBg: '#0E0E0E', defaultBlockBg: '#1A1A1A', activePalette: 'obsidian' };
   }
@@ -9522,7 +9533,7 @@
     state.hoveredId = null;
     state.framingId = null;
     state.activeTextSlot = 1;
-    state.blocks = DEFAULT_BLOCKS();
+    state.blocks = defaultBlocksWithPalette(themeDefs.activePalette);
     state.boards = [captureCurrentBoardObject({ id: uid(), name: 'Board 1', hidden: false })];
     state.activeBoardIndex = 0;
     syncInspectorUI();
@@ -14443,9 +14454,9 @@
     }
   }
   try {
-    applyUiTheme(localStorage.getItem(UI_THEME_KEY) || 'dark');
+    applyUiTheme(localStorage.getItem(UI_THEME_KEY) || 'light');
   } catch (_) {
-    applyUiTheme('dark');
+    applyUiTheme('light');
   }
   if (el.btnUiTheme) {
     el.btnUiTheme.addEventListener('click', () => {
@@ -17220,11 +17231,16 @@ ${fontsLinks}
 
 
   // Initialize
-  ensureBoardsInitialized();
-  syncInspectorUI();
-  layoutStage(true);
-  renderBlocks();
-  renderBoardBar(); renderFileTabs();
+  ensureFileTabsInitialized();
+  if (openFiles[activeFileIndex] && openFiles[activeFileIndex].snapshot) {
+    applyFileSnapshotToState(openFiles[activeFileIndex].snapshot);
+  } else {
+    ensureBoardsInitialized();
+    syncInspectorUI();
+    layoutStage(true);
+    renderBlocks();
+    renderBoardBar(); renderFileTabs();
+  }
   restoreAutosaveIfAvailable();
 })();
 
