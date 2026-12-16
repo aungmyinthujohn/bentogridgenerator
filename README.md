@@ -1,6 +1,8 @@
 # Bento Grid Generator
 
 **Live Demo:** https://aungmyinthujohn.github.io/bentogridgenerator/
+<img width="1268" height="942" alt="image" src="https://github.com/user-attachments/assets/2032a91f-9d8e-43c2-81b7-9aae07365bf8" />
+
 
 A self-contained, single-file visual studio for designing modular bento layouts, moodboards, interactive websites, motion graphics, and multi-board presentation decks.
 
